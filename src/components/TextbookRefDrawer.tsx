@@ -25,8 +25,8 @@ export const TextbookRefDrawer: React.FC<TextbookRefDrawerProps> = ({
 
   const src =
     page === 'circuit'
-      ? '/assets/aistudio/S__24395781_0_8a10513b.jpg'
-      : '/assets/aistudio/S__24395780_0_230b33e7.jpg';
+      ? `${import.meta.env.BASE_URL}assets/aistudio/S__24395781_0_8a10513b.jpg`
+      : `${import.meta.env.BASE_URL}assets/aistudio/S__24395780_0_230b33e7.jpg`;
 
   const caption =
     page === 'circuit'
