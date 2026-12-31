@@ -208,6 +208,7 @@ export interface PhasorGeometry {
   i2x2End: Complex;
   e2: Complex;
   e1OverA: Complex;
+  e1: Complex;
   phi: Complex;
   im: Complex;
   ie: Complex;
@@ -231,7 +232,8 @@ export interface PhasorGeometry {
  */
 export function buildPhasorGeometry(
   loadType: LoadType,
-  pfDegInput?: number
+  pfDegInput?: number,
+  turnsRatio = 2
 ): PhasorGeometry {
   const theta2Deg =
     loadType === 'inductive'
@@ -240,12 +242,17 @@ export function buildPhasorGeometry(
       ? -(pfDegInput ?? 32)
       : 0;
 
+  const safeA = Math.max(0.5, Math.min(4, turnsRatio));
+  const maxCurrentLen = 132;
+  const i2Len = safeA >= 1 ? maxCurrentLen : maxCurrentLen * safeA;
+  const i1PrimeLen = safeA >= 1 ? maxCurrentLen / safeA : maxCurrentLen;
+
   // 1. V2 along +x axis (0°)
   const v2: Complex = { re: 175, im: 0 };
 
   // 2. I2 at -theta2Deg (lags V2 for inductive, leads for capacitive)
   const i2Angle = -theta2Deg;
-  const i2: Complex = fromPolar(120, i2Angle);
+  const i2: Complex = fromPolar(i2Len, i2Angle);
 
   // 3. I2*R2 starting at tip of V2, parallel to I2
   const i2r2Vec = fromPolar(48, i2Angle);
@@ -268,21 +275,23 @@ export function buildPhasorGeometry(
   const phiAngle = e2Angle + 90;
   const phi = fromPolar(138, phiAngle);
 
-  // 13. -E1 is strictly opposite to E2 (angle = e2Angle + 180°), scaled nicely for primary side
+  // 13. E1 (in phase with E2) and -E1 (strictly 180° opposite with identical magnitude |E1| = |-E1|)
+  const e1Mag = cMag(e2) * 1.1;
+  const e1 = fromPolar(e1Mag, e2Angle);
   const negE1Angle = e2Angle + 180;
-  const negE1 = fromPolar(cMag(e2) * 1.02, negE1Angle);
+  const negE1 = fromPolar(e1Mag, negE1Angle);
 
   // 8. Im is in phase with Φ (e2Angle + 90°)
-  const im = fromPolar(62, phiAngle);
+  const im = fromPolar(54, phiAngle);
 
-  // 9. Ie is in phase with -E1 (e2Angle + 180°), lagging Φ by 90° -> matches 圖 13-16 dashed rectangle!
-  const ie = fromPolar(26, negE1Angle);
+  // 9. Ie is in phase with -E1 (e2Angle + 180°), lagging Φ by 90°
+  const ie = fromPolar(24, negE1Angle);
 
   // 10. I0 = Im + Ie
   const i0 = cAdd(im, ie);
 
-  // 11. I1' is strictly opposite to I2 (i2Angle + 180°)
-  const i1Prime = fromPolar(112, i2Angle + 180);
+  // 11. I1' = -I2 / a: strictly opposite to I2 (180°) and scaled by exact factor 1 / a
+  const i1Prime = fromPolar(i1PrimeLen, i2Angle + 180);
 
   // 12. I1 = I1' + I0
   const i1 = cAdd(i1Prime, i0);
@@ -316,6 +325,7 @@ export function buildPhasorGeometry(
     i2x2End,
     e2,
     e1OverA,
+    e1,
     phi,
     im,
     ie,

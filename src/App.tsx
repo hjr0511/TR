@@ -777,6 +777,8 @@ export default function App() {
           <PhasorDiagramView
             loadType={params.loadType}
             onChangeLoadType={(t) => updateParam('loadType', t)}
+            turnsRatio={params.turnsRatio}
+            onChangeTurnsRatio={(a) => updateParam('turnsRatio', a)}
           />
         )}
       </main>

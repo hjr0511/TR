@@ -337,9 +337,9 @@ export const PHASOR_STEPS: PhasorStepInfo[] = [
     step: 11,
     symbol: "I₁'",
     name: '一次負載分量電流',
-    equation: "N₁I₁' + N₂I₂ = 0 ⇒ I₁' = -I₂ / a",
+    equation: "I₁' = −I₂ / a（大小差 a 倍，相位差 180°）",
     geometryRule:
-      '為了產生與二次去磁磁動勢 N₂I₂ 大小相等、方向完全相反的增磁磁動勢，向量式中帶有負號（反向 180°），故從原點沿 I₂ 完全相反方向畫出 I₁\'。',
+      '由磁動勢平衡 N₁I₁\' + N₂I₂ = 0 移項得 I₁\' = −I₂ / a：大小與 I₂ 相差 a 倍（|I₂| : |I₁\'| = a : 1），且負號代表方向與 I₂ 完全相反（相位差 180°）。',
     relatedComponent: 'ideal',
     color: '#1d4ed8',
   },
@@ -356,8 +356,9 @@ export const PHASOR_STEPS: PhasorStepInfo[] = [
     step: 13,
     symbol: '-E₁',
     name: '一次側反電勢分量',
-    equation: '-E₁ 與 E₂ 反向（180°）',
-    geometryRule: '外加電壓須先抵消一次感應電勢 E₁，故從原點沿 E₂ 反方向畫出 -E₁。',
+    equation: '|-E₁| = |E₁|（相位差 180°）',
+    geometryRule:
+      '一次側感應電勢 E₁ 與 E₂ 同相；外加電源電壓須先產生大小相等、方向完全相反（差 180°）的 -E₁ 來抵消 E₁，圖中以等長記號與 180° 弧線標示 E₁ 與 -E₁。',
     relatedComponent: 'ideal',
     color: '#dc2626',
   },

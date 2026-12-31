@@ -8,6 +8,8 @@ import { EquivalentCircuitSvg } from './EquivalentCircuitSvg';
 interface PhasorDiagramViewProps {
   loadType: LoadType;
   onChangeLoadType: (type: LoadType) => void;
+  turnsRatio: number;
+  onChangeTurnsRatio: (a: number) => void;
 }
 
 const ORIGIN_X = 430;
@@ -34,6 +36,36 @@ function angleArcPath(radius: number, startDeg: number, endDeg: number): string 
   while (delta < -180) delta += 360;
   const sweepFlag = delta > 0 ? 0 : 1; // SVG y is down, so CCW math angle is sweep=0
   return `M ${x1.toFixed(1)} ${y1.toFixed(1)} A ${radius} ${radius} 0 0 ${sweepFlag} ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+}
+
+/** Builds a 180° semicircular arc passing through the lower half-plane between angle deg and deg + 180° */
+function semiCircle180Path(radius: number, startDeg: number): string {
+  const sRad = (startDeg * Math.PI) / 180;
+  const eRad = ((startDeg + 180) * Math.PI) / 180;
+  const x1 = ORIGIN_X + radius * Math.cos(sRad);
+  const y1 = ORIGIN_Y - radius * Math.sin(sRad);
+  const x2 = ORIGIN_X + radius * Math.cos(eRad);
+  const y2 = ORIGIN_Y - radius * Math.sin(eRad);
+  return `M ${x1.toFixed(1)} ${y1.toFixed(1)} A ${radius} ${radius} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+}
+
+/** Builds an equal-length double tick mark perpendicular to a ray from origin to target at fraction t */
+function equalLengthTickPath(target: Complex, t = 0.56): string {
+  const m = cMag(target) || 1;
+  const ux = target.re / m;
+  const uy = target.im / m;
+  // Perpendicular unit vector
+  const px = -uy;
+  const py = ux;
+  const cx = target.re * t;
+  const cy = target.im * t;
+  const half = 5.5;
+  const gap = 2.6;
+  const a1 = toSvg({ re: cx - ux * gap + px * half, im: cy - uy * gap + py * half });
+  const a2 = toSvg({ re: cx - ux * gap - px * half, im: cy - uy * gap - py * half });
+  const b1 = toSvg({ re: cx + ux * gap + px * half, im: cy + uy * gap + py * half });
+  const b2 = toSvg({ re: cx + ux * gap - px * half, im: cy + uy * gap - py * half });
+  return `M ${a1.x.toFixed(1)} ${a1.y.toFixed(1)} L ${a2.x.toFixed(1)} ${a2.y.toFixed(1)} M ${b1.x.toFixed(1)} ${b1.y.toFixed(1)} L ${b2.x.toFixed(1)} ${b2.y.toFixed(1)}`;
 }
 
 /** Builds a crisp 90-degree square corner marker at corner `p` given unit directions `u1` and `u2` */
@@ -162,6 +194,8 @@ const VectorArrow: React.FC<VectorArrowProps> = ({
 export const PhasorDiagramView: React.FC<PhasorDiagramViewProps> = ({
   loadType,
   onChangeLoadType,
+  turnsRatio,
+  onChangeTurnsRatio,
 }) => {
   const [currentStep, setCurrentStep] = useState<number>(16);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
@@ -170,8 +204,8 @@ export const PhasorDiagramView: React.FC<PhasorDiagramViewProps> = ({
   const [pfAngleDeg, setPfAngleDeg] = useState<number>(32);
 
   const geo = useMemo(
-    () => buildPhasorGeometry(loadType, pfAngleDeg),
-    [loadType, pfAngleDeg]
+    () => buildPhasorGeometry(loadType, pfAngleDeg, turnsRatio),
+    [loadType, pfAngleDeg, turnsRatio]
   );
 
   useEffect(() => {
@@ -407,7 +441,7 @@ export const PhasorDiagramView: React.FC<PhasorDiagramViewProps> = ({
                 to={geo.i2}
                 color="#1e3a8a"
                 strokeWidth={2.4}
-                highlight={currentStep === 2}
+                highlight={currentStep === 2 || currentStep === 11}
                 stepNum={2}
                 label="I₂"
                 labelOffset={{ dx: 18, dy: 14 }}
@@ -447,17 +481,40 @@ export const PhasorDiagramView: React.FC<PhasorDiagramViewProps> = ({
 
             {/* STEP 5 & 6: E2 and E1/a */}
             {currentStep >= 5 && (
-              <VectorArrow
-                from={origin}
-                to={geo.e2}
-                color="#be123c"
-                strokeWidth={2.4}
-                highlight={currentStep === 5 || currentStep === 6}
-                stepNum={currentStep === 6 ? 6 : 5}
-                label={currentStep >= 6 ? 'E₂ = E₁/a' : 'E₂'}
-                labelOffset={{ dx: -52, dy: -16 }}
-                showBadge={showStepNumbers}
-              />
+              <g>
+                <VectorArrow
+                  from={origin}
+                  to={geo.e2}
+                  color="#be123c"
+                  strokeWidth={2.4}
+                  highlight={currentStep === 5 || currentStep === 6}
+                  stepNum={currentStep === 6 ? 6 : 5}
+                  label={currentStep >= 6 ? 'E₂ = E₁/a' : 'E₂'}
+                  labelOffset={{ dx: -52, dy: -16 }}
+                  showBadge={showStepNumbers}
+                />
+
+                {(currentStep === 5 || currentStep === 6) && (
+                  <g className="animate-fade-slide">
+                    <rect
+                      x="22"
+                      y="22"
+                      width="246"
+                      height="44"
+                      rx="6"
+                      fill="#fff1f2"
+                      stroke="#fda4af"
+                      strokeWidth="1.2"
+                    />
+                    <text x="34" y="40" fill="#9f1239" fontSize="11.5" fontWeight="700">
+                      {currentStep === 5 ? 'E₂ = V₂ + I₂R₂ + jI₂X₂' : 'E₁ / a = E₂（與 E₂ 同相重合）'}
+                    </text>
+                    <text x="34" y="57" fill="#be123c" fontSize="11" className="font-math" fontStyle="italic">
+                      匝數比關係：E₁ = a · E₂（|E₁| : |E₂| = a : 1）
+                    </text>
+                  </g>
+                )}
+              </g>
             )}
 
             {/* STEP 7: Φ */}
@@ -520,19 +577,65 @@ export const PhasorDiagramView: React.FC<PhasorDiagramViewProps> = ({
               />
             )}
 
-            {/* STEP 11: I1' */}
+            {/* STEP 11: I1' = -I2 / a (180° opposite, scaled by 1/a) */}
             {currentStep >= 11 && (
-              <VectorArrow
-                from={origin}
-                to={geo.i1Prime}
-                color="#1d4ed8"
-                strokeWidth={2.4}
-                highlight={currentStep === 11}
-                stepNum={11}
-                label="I₁'"
-                labelOffset={{ dx: -28, dy: 6 }}
-                showBadge={showStepNumbers}
-              />
+              <g>
+                {(showConstruction || currentStep === 11) && (
+                  <g opacity={currentStep === 11 ? 1 : 0.6}>
+                    <path
+                      d={semiCircle180Path(60, cAngleDeg(geo.i2))}
+                      fill="none"
+                      stroke="#1d4ed8"
+                      strokeWidth={currentStep === 11 ? 1.8 : 1.2}
+                      strokeDasharray="4 3"
+                    />
+                    <text
+                      x={ORIGIN_X + 74 * Math.cos(((cAngleDeg(geo.i2) - 90) * Math.PI) / 180)}
+                      y={ORIGIN_Y - 74 * Math.sin(((cAngleDeg(geo.i2) - 90) * Math.PI) / 180) + 4}
+                      textAnchor="middle"
+                      fill="#1d4ed8"
+                      fontSize={currentStep === 11 ? '11.5' : '10'}
+                      fontWeight="700"
+                      className="font-mono-tabular"
+                    >
+                      180°
+                    </text>
+                  </g>
+                )}
+
+                <VectorArrow
+                  from={origin}
+                  to={geo.i1Prime}
+                  color="#1d4ed8"
+                  strokeWidth={2.4}
+                  highlight={currentStep === 11}
+                  stepNum={11}
+                  label={currentStep === 11 ? "I₁' = −I₂/a" : "I₁'"}
+                  labelOffset={{ dx: currentStep === 11 ? -76 : -28, dy: 6 }}
+                  showBadge={showStepNumbers}
+                />
+
+                {currentStep === 11 && (
+                  <g className="animate-fade-slide">
+                    <rect
+                      x="22"
+                      y="22"
+                      width="246"
+                      height="44"
+                      rx="6"
+                      fill="#eff6ff"
+                      stroke="#93c5fd"
+                      strokeWidth="1.2"
+                    />
+                    <text x="34" y="40" fill="#1e3a8a" fontSize="11.5" fontWeight="700">
+                      I₁&apos; = −I₂ / a
+                    </text>
+                    <text x="34" y="57" fill="#1d4ed8" fontSize="11" className="font-math" fontStyle="italic">
+                      大小比 |I₂| : |I₁&apos;| = a : 1 · 相位差 180°
+                    </text>
+                  </g>
+                )}
+              </g>
             )}
 
             {/* STEP 12: I1 */}
@@ -550,19 +653,74 @@ export const PhasorDiagramView: React.FC<PhasorDiagramViewProps> = ({
               />
             )}
 
-            {/* STEP 13: -E1 */}
+            {/* STEP 13: Equal-magnitude opposite E1 & -E1 with 180° indicator */}
             {currentStep >= 13 && (
-              <VectorArrow
-                from={origin}
-                to={geo.negE1}
-                color="#dc2626"
-                strokeWidth={2.4}
-                highlight={currentStep === 13}
-                stepNum={13}
-                label="-E₁"
-                labelOffset={{ dx: 18, dy: 20 }}
-                showBadge={showStepNumbers}
-              />
+              <g>
+                {/* 180° semicircular phase-opposition arc & equal-length ticks */}
+                {(showConstruction || currentStep === 13) && (
+                  <g opacity={currentStep === 13 ? 1 : 0.65}>
+                    <path
+                      d={semiCircle180Path(42, cAngleDeg(geo.e1))}
+                      fill="none"
+                      stroke="#dc2626"
+                      strokeWidth={currentStep === 13 ? 1.7 : 1.2}
+                      strokeDasharray="4 3"
+                    />
+                    <text
+                      x={ORIGIN_X + 54 * Math.cos(((cAngleDeg(geo.e1) - 90) * Math.PI) / 180)}
+                      y={ORIGIN_Y - 54 * Math.sin(((cAngleDeg(geo.e1) - 90) * Math.PI) / 180) + 4}
+                      textAnchor="middle"
+                      fill="#dc2626"
+                      fontSize={currentStep === 13 ? '12' : '10.5'}
+                      fontWeight="700"
+                      className="font-mono-tabular"
+                    >
+                      180°
+                    </text>
+                    {/* Equal-length tick marks on both E1 and -E1 */}
+                    <path
+                      d={equalLengthTickPath(geo.e1, 0.56)}
+                      fill="none"
+                      stroke="#dc2626"
+                      strokeWidth="1.6"
+                      strokeLinecap="round"
+                    />
+                    <path
+                      d={equalLengthTickPath(geo.negE1, 0.56)}
+                      fill="none"
+                      stroke="#dc2626"
+                      strokeWidth="1.6"
+                      strokeLinecap="round"
+                    />
+                  </g>
+                )}
+
+                {/* Reference +E1 (equal magnitude, 180° opposite to -E1) */}
+                <VectorArrow
+                  from={origin}
+                  to={geo.e1}
+                  color="#e11d48"
+                  strokeWidth={2.2}
+                  dashed={true}
+                  highlight={currentStep === 13}
+                  label="E₁"
+                  labelOffset={{ dx: 12, dy: -6 }}
+                  showBadge={false}
+                />
+
+                {/* -E1 primary counter-EMF component */}
+                <VectorArrow
+                  from={origin}
+                  to={geo.negE1}
+                  color="#dc2626"
+                  strokeWidth={2.4}
+                  highlight={currentStep === 13}
+                  stepNum={13}
+                  label="-E₁"
+                  labelOffset={{ dx: 18, dy: 20 }}
+                  showBadge={showStepNumbers}
+                />
+              </g>
             )}
 
             {/* STEP 14: I1*R1 */}
@@ -618,7 +776,7 @@ export const PhasorDiagramView: React.FC<PhasorDiagramViewProps> = ({
                 : loadType === 'resistive'
                 ? '純電阻負載'
                 : '電容性負載'}
-              ）· |V₁| 比例示意 {(cMag(geo.v1) / cMag(geo.v2)).toFixed(2)}×
+              ）
             </text>
           </svg>
         </div>
@@ -672,26 +830,47 @@ export const PhasorDiagramView: React.FC<PhasorDiagramViewProps> = ({
               </button>
             </div>
 
-            {loadType !== 'resistive' && (
-              <div className="flex items-center gap-2.5 text-xs">
-                <label htmlFor="phasor-angle-slider" className="text-slate-600 whitespace-nowrap">
-                  負載相角 θ₂：
+            <div className="flex flex-wrap items-center gap-4 text-xs">
+              <div className="flex items-center gap-2">
+                <label htmlFor="phasor-a-slider" className="text-slate-600 whitespace-nowrap">
+                  匝數比 a：
                 </label>
                 <input
-                  id="phasor-angle-slider"
+                  id="phasor-a-slider"
                   type="range"
-                  min="12"
-                  max="50"
-                  step="2"
-                  value={pfAngleDeg}
-                  onChange={(e) => setPfAngleDeg(Number(e.target.value))}
-                  className="w-24 accent-blue-600 cursor-pointer"
+                  min="0.5"
+                  max="4"
+                  step="0.5"
+                  value={turnsRatio}
+                  onChange={(e) => onChangeTurnsRatio(Number(e.target.value))}
+                  className="w-20 accent-blue-600 cursor-pointer"
                 />
-                <span className="font-mono-tabular font-semibold text-slate-900 w-9 text-right">
-                  {pfAngleDeg}°
+                <span className="font-mono-tabular font-semibold text-blue-700 w-7 text-right">
+                  {turnsRatio.toFixed(1)}
                 </span>
               </div>
-            )}
+
+              {loadType !== 'resistive' && (
+                <div className="flex items-center gap-2">
+                  <label htmlFor="phasor-angle-slider" className="text-slate-600 whitespace-nowrap">
+                    負載相角 θ₂：
+                  </label>
+                  <input
+                    id="phasor-angle-slider"
+                    type="range"
+                    min="12"
+                    max="50"
+                    step="2"
+                    value={pfAngleDeg}
+                    onChange={(e) => setPfAngleDeg(Number(e.target.value))}
+                    className="w-20 accent-blue-600 cursor-pointer"
+                  />
+                  <span className="font-mono-tabular font-semibold text-slate-900 w-8 text-right">
+                    {pfAngleDeg}°
+                  </span>
+                </div>
+              )}
+            </div>
           </div>
 
           {/* 1..16 clickable step grid */}
