@@ -13,6 +13,7 @@ import {
 import { CircuitBuilderGame } from './components/CircuitBuilderGame';
 import { CircuitSimplificationView } from './components/CircuitSimplificationView';
 import { EquivalentCircuitSvg } from './components/EquivalentCircuitSvg';
+import { LoadStateExplainer } from './components/LoadStateExplainer';
 import { PhasorDiagramView } from './components/PhasorDiagramView';
 import { QuizModal } from './components/QuizModal';
 import { TextbookRefDrawer } from './components/TextbookRefDrawer';
@@ -239,157 +240,168 @@ export default function App() {
             ====================================================== */}
         {activeTab === 'draw' && drawSubMode === 'guided' && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            {/* Left Dominant Drafting Canvas (8 cols) */}
-            <div className="lg:col-span-8 bg-white border border-slate-200 rounded-xl overflow-hidden">
-              {/* Drafting controls header */}
-              <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 border-b border-slate-200 bg-slate-50/70">
-                <div className="flex items-center gap-2.5 text-xs text-slate-600">
-                  <span className="font-semibold text-slate-900 text-sm">
-                    圖 13-15 繪製示範
-                  </span>
-                  <span aria-hidden="true">·</span>
-                  <span className="font-mono-tabular">步驟 {drawStep} / 6</span>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-4 text-xs text-slate-700">
-                  <label className="inline-flex items-center gap-1.5 cursor-pointer select-none whitespace-nowrap">
-                    <input
-                      type="checkbox"
-                      checked={showZoneLabels}
-                      onChange={(e) => setShowZoneLabels(e.target.checked)}
-                      className="accent-blue-600 rounded"
-                    />
-                    顯示課本四色區塊
-                  </label>
-                  <label className="inline-flex items-center gap-1.5 cursor-pointer select-none whitespace-nowrap">
-                    <input
-                      type="checkbox"
-                      checked={showCurrentFlow}
-                      onChange={(e) => setShowCurrentFlow(e.target.checked)}
-                      className="accent-blue-600 rounded"
-                    />
-                    電流流動動畫
-                  </label>
-                </div>
-              </div>
-
-              {/* Interactive SVG Schematic Stage */}
-              <div className="drafting-grid p-3 sm:p-6">
-                <EquivalentCircuitSvg
-                  visibleStep={drawStep}
-                  showZoneLabels={showZoneLabels}
-                  showCurrentFlow={showCurrentFlow}
-                  showLiveValues={false}
-                  selectedComponent={selectedComponent}
-                  onSelectComponent={handleSelectCircuitPart}
-                  onToggleSwitch={drawStep >= 5 ? handleToggleSwitch : undefined}
-                  params={params}
-                  solution={solution}
-                />
-              </div>
-
-              {/* Playback & Step Scrubber Footer */}
-              <div className="px-5 py-4 border-t border-slate-200 bg-slate-50/60 space-y-3.5">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setIsAutoDrawing(false);
-                        setDrawStep((s) => Math.max(1, s - 1));
-                      }}
-                      disabled={drawStep <= 1}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 disabled:opacity-40 cursor-pointer whitespace-nowrap shrink-0"
-                    >
-                      <SkipBack className="w-3.5 h-3.5" />
-                      上一步
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleToggleAutoDraw}
-                      className="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors cursor-pointer whitespace-nowrap shrink-0"
-                    >
-                      {isAutoDrawing ? (
-                        <Pause className="w-3.5 h-3.5" />
-                      ) : (
-                        <Play className="w-3.5 h-3.5" />
-                      )}
-                      {isAutoDrawing ? '暫停示範' : '自動逐步繪製'}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setIsAutoDrawing(false);
-                        setDrawStep((s) => Math.min(6, s + 1));
-                      }}
-                      disabled={drawStep >= 6}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 disabled:opacity-40 cursor-pointer whitespace-nowrap shrink-0"
-                    >
-                      下一步
-                      <SkipForward className="w-3.5 h-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setIsAutoDrawing(false);
-                        setDrawStep(1);
-                      }}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-slate-600 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 cursor-pointer whitespace-nowrap shrink-0"
-                    >
-                      <RotateCcw className="w-3.5 h-3.5" />
-                      重畫
-                    </button>
+            {/* Left Dominant Drafting Canvas + No-Load/Loaded Explainer (8 cols) */}
+            <div className="lg:col-span-8 space-y-5">
+              <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+                {/* Drafting controls header */}
+                <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 border-b border-slate-200 bg-slate-50/70">
+                  <div className="flex items-center gap-2.5 text-xs text-slate-600">
+                    <span className="font-semibold text-slate-900 text-sm">
+                      圖 13-15 繪製示範
+                    </span>
+                    <span aria-hidden="true">·</span>
+                    <span className="font-mono-tabular">步驟 {drawStep} / 6</span>
                   </div>
 
-                  {drawStep >= 5 && (
-                    <button
-                      type="button"
-                      onClick={handleToggleSwitch}
-                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                        params.switchClosed
-                          ? 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100'
-                          : 'bg-rose-50 text-rose-800 border-rose-200 hover:bg-rose-100'
-                      }`}
-                    >
-                      <Power className="w-3.5 h-3.5" />
-                      開關 S：{params.switchClosed ? '閉合（有載）' : '切斷（無載）'}
-                    </button>
-                  )}
+                  <div className="flex flex-wrap items-center gap-4 text-xs text-slate-700">
+                    <label className="inline-flex items-center gap-1.5 cursor-pointer select-none whitespace-nowrap">
+                      <input
+                        type="checkbox"
+                        checked={showZoneLabels}
+                        onChange={(e) => setShowZoneLabels(e.target.checked)}
+                        className="accent-blue-600 rounded"
+                      />
+                      顯示課本四色區塊
+                    </label>
+                    <label className="inline-flex items-center gap-1.5 cursor-pointer select-none whitespace-nowrap">
+                      <input
+                        type="checkbox"
+                        checked={showCurrentFlow}
+                        onChange={(e) => setShowCurrentFlow(e.target.checked)}
+                        className="accent-blue-600 rounded"
+                      />
+                      電流流動動畫
+                    </label>
+                  </div>
                 </div>
 
-                {/* 6 Step Selector Buttons */}
-                <div className="grid grid-cols-2 sm:grid-cols-6 gap-1.5">
-                  {DRAWING_STEPS.map((st) => {
-                    const active = st.step === drawStep;
-                    const done = st.step < drawStep;
-                    return (
+                {/* Interactive SVG Schematic Stage */}
+                <div className="drafting-grid p-3 sm:p-6">
+                  <EquivalentCircuitSvg
+                    visibleStep={drawStep}
+                    showZoneLabels={showZoneLabels}
+                    showCurrentFlow={showCurrentFlow}
+                    showLiveValues={false}
+                    selectedComponent={selectedComponent}
+                    onSelectComponent={handleSelectCircuitPart}
+                    onToggleSwitch={drawStep >= 5 ? handleToggleSwitch : undefined}
+                    params={params}
+                    solution={solution}
+                  />
+                </div>
+
+                {/* Playback & Step Scrubber Footer */}
+                <div className="px-5 py-4 border-t border-slate-200 bg-slate-50/60 space-y-3.5">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-center gap-2">
                       <button
-                        key={st.step}
                         type="button"
                         onClick={() => {
                           setIsAutoDrawing(false);
-                          setDrawStep(st.step);
-                          if (st.componentsAdded[0]) {
-                            setSelectedComponent(st.componentsAdded[0]);
-                          }
+                          setDrawStep((s) => Math.max(1, s - 1));
                         }}
-                        className={`px-2.5 py-2 rounded-lg border text-left transition-colors cursor-pointer ${
-                          active
-                            ? 'bg-slate-900 text-white border-slate-900'
-                            : done
-                            ? 'bg-blue-50/70 text-blue-900 border-blue-200 hover:bg-blue-100/70'
-                            : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                        disabled={drawStep <= 1}
+                        className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 disabled:opacity-40 cursor-pointer whitespace-nowrap shrink-0"
+                      >
+                        <SkipBack className="w-3.5 h-3.5" />
+                        上一步
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleToggleAutoDraw}
+                        className="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                      >
+                        {isAutoDrawing ? (
+                          <Pause className="w-3.5 h-3.5" />
+                        ) : (
+                          <Play className="w-3.5 h-3.5" />
+                        )}
+                        {isAutoDrawing ? '暫停示範' : '自動逐步繪製'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsAutoDrawing(false);
+                          setDrawStep((s) => Math.min(6, s + 1));
+                        }}
+                        disabled={drawStep >= 6}
+                        className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 disabled:opacity-40 cursor-pointer whitespace-nowrap shrink-0"
+                      >
+                        下一步
+                        <SkipForward className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsAutoDrawing(false);
+                          setDrawStep(1);
+                        }}
+                        className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-slate-600 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 cursor-pointer whitespace-nowrap shrink-0"
+                      >
+                        <RotateCcw className="w-3.5 h-3.5" />
+                        重畫
+                      </button>
+                    </div>
+
+                    {drawStep >= 5 && (
+                      <button
+                        type="button"
+                        onClick={handleToggleSwitch}
+                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                          params.switchClosed
+                            ? 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100'
+                            : 'bg-rose-50 text-rose-800 border-rose-200 hover:bg-rose-100'
                         }`}
                       >
-                        <div className="text-[11px] font-mono-tabular opacity-75">
-                          步驟 {st.step}
-                        </div>
-                        <div className="text-xs font-semibold truncate mt-0.5">{st.title}</div>
+                        <Power className="w-3.5 h-3.5" />
+                        開關 S：{params.switchClosed ? '閉合（有載）' : '打開（無載）'}
                       </button>
-                    );
-                  })}
+                    )}
+                  </div>
+
+                  {/* 6 Step Selector Buttons */}
+                  <div className="grid grid-cols-2 sm:grid-cols-6 gap-1.5">
+                    {DRAWING_STEPS.map((st) => {
+                      const active = st.step === drawStep;
+                      const done = st.step < drawStep;
+                      return (
+                        <button
+                          key={st.step}
+                          type="button"
+                          onClick={() => {
+                            setIsAutoDrawing(false);
+                            setDrawStep(st.step);
+                            if (st.componentsAdded[0]) {
+                              setSelectedComponent(st.componentsAdded[0]);
+                            }
+                          }}
+                          className={`px-2.5 py-2 rounded-lg border text-left transition-colors cursor-pointer ${
+                            active
+                              ? 'bg-slate-900 text-white border-slate-900'
+                              : done
+                              ? 'bg-blue-50/70 text-blue-900 border-blue-200 hover:bg-blue-100/70'
+                              : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                          }`}
+                        >
+                          <div className="text-[11px] font-mono-tabular opacity-75">
+                            步驟 {st.step}
+                          </div>
+                          <div className="text-xs font-semibold truncate mt-0.5">{st.title}</div>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
+
+              {drawStep >= 5 && (
+                <LoadStateExplainer
+                  switchClosed={params.switchClosed}
+                  onToggleSwitch={handleToggleSwitch}
+                  solution={solution}
+                  turnsRatio={params.turnsRatio}
+                />
+              )}
             </div>
 
             {/* Right Concept & Component Explanation Deck (4 cols) */}
@@ -506,6 +518,14 @@ export default function App() {
                     />
                   </div>
                 </div>
+
+                {/* Interactive No-Load vs Loaded Current Explainer */}
+                <LoadStateExplainer
+                  switchClosed={params.switchClosed}
+                  onToggleSwitch={handleToggleSwitch}
+                  solution={solution}
+                  turnsRatio={params.turnsRatio}
+                />
 
                 {/* 4-column KPI Metrics Strip */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">

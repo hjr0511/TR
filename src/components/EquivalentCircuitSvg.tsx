@@ -1287,6 +1287,42 @@ export const EquivalentCircuitSvg: React.FC<EquivalentCircuitSvgProps> = ({
             </text>
           </g>
 
+          {/* On-diagram No-Load visual annotation when switch S is open */}
+          {!isClosed && !compact && (
+            <g className="animate-fade-slide">
+              <rect
+                x="560"
+                y="188"
+                width="210"
+                height="44"
+                rx="6"
+                fill="#fff1f2"
+                stroke="#fda4af"
+                strokeWidth="1.2"
+              />
+              <text
+                x="665"
+                y="206"
+                textAnchor="middle"
+                fill="#be123c"
+                fontSize="11.5"
+                fontWeight="700"
+              >
+                開關 S 打開（無載開路）
+              </text>
+              <text
+                x="665"
+                y="223"
+                textAnchor="middle"
+                fill="#9f1239"
+                fontSize="11"
+                className="font-mono-tabular"
+              >
+                I₂ = 0 · I₁&apos; = 0 · 僅剩 I₁ = I₀
+              </text>
+            </g>
+          )}
+
           {/* Animated Secondary & Primary Load Component Current */}
           {showCurrentFlow && hasLoadCurrent && (
             <>

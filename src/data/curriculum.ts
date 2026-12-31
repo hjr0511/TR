@@ -337,8 +337,9 @@ export const PHASOR_STEPS: PhasorStepInfo[] = [
     step: 11,
     symbol: "I₁'",
     name: '一次負載分量電流',
-    equation: "I₁' = -I₂ / a",
-    geometryRule: '為平衡二次側去磁磁動勢，從原點畫出與 I₂ 方向完全相反（差 180°）的向量。',
+    equation: "N₁I₁' + N₂I₂ = 0 ⇒ I₁' = -I₂ / a",
+    geometryRule:
+      '為了產生與二次去磁磁動勢 N₂I₂ 大小相等、方向完全相反的增磁磁動勢，向量式中帶有負號（反向 180°），故從原點沿 I₂ 完全相反方向畫出 I₁\'。',
     relatedComponent: 'ideal',
     color: '#1d4ed8',
   },
