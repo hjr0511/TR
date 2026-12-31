@@ -243,26 +243,39 @@ export function buildPhasorGeometry(
       : 0;
 
   const safeA = Math.max(0.5, Math.min(4, turnsRatio));
+
+  // Exact current length ratio: |I2| : |I1'| = a : 1
   const maxCurrentLen = 132;
   const i2Len = safeA >= 1 ? maxCurrentLen : maxCurrentLen * safeA;
   const i1PrimeLen = safeA >= 1 ? maxCurrentLen / safeA : maxCurrentLen;
 
+  // Exact EMF length ratio: |E1| : |E2| = a : 1 (and |-E1| = |E1|)
+  const maxEmfLen = 248;
+  const targetE1Mag = safeA >= 1 ? maxEmfLen : maxEmfLen * safeA;
+  const targetE2Mag = safeA >= 1 ? maxEmfLen / safeA : maxEmfLen;
+
+  const i2Angle = -theta2Deg;
+
+  // Build normalized secondary voltage polygon so |E2| matches targetE2Mag exactly
+  const v2Raw: Complex = { re: 1.0, im: 0 };
+  const i2r2Raw = fromPolar(0.24, i2Angle);
+  const i2x2Raw = fromPolar(0.32, i2Angle + 90);
+  const e2Raw = cAdd(cAdd(v2Raw, i2r2Raw), i2x2Raw);
+  const secScale = targetE2Mag / Math.max(1e-6, cMag(e2Raw));
+
   // 1. V2 along +x axis (0°)
-  const v2: Complex = { re: 175, im: 0 };
+  const v2 = cScale(v2Raw, secScale);
 
   // 2. I2 at -theta2Deg (lags V2 for inductive, leads for capacitive)
-  const i2Angle = -theta2Deg;
   const i2: Complex = fromPolar(i2Len, i2Angle);
 
   // 3. I2*R2 starting at tip of V2, parallel to I2
-  const i2r2Vec = fromPolar(48, i2Angle);
   const i2r2Start = v2;
-  const i2r2End = cAdd(i2r2Start, i2r2Vec);
+  const i2r2End = cAdd(i2r2Start, cScale(i2r2Raw, secScale));
 
   // 4. I2*X2 starting at tip of I2*R2, leading I2 by +90°
-  const i2x2Vec = fromPolar(66, i2Angle + 90);
   const i2x2Start = i2r2End;
-  const i2x2End = cAdd(i2x2Start, i2x2Vec);
+  const i2x2End = cAdd(i2x2Start, cScale(i2x2Raw, secScale));
 
   // 5. E2 from origin to tip of I2*X2
   const e2 = i2x2End;
@@ -275,11 +288,10 @@ export function buildPhasorGeometry(
   const phiAngle = e2Angle + 90;
   const phi = fromPolar(138, phiAngle);
 
-  // 13. E1 (in phase with E2) and -E1 (strictly 180° opposite with identical magnitude |E1| = |-E1|)
-  const e1Mag = cMag(e2) * 1.1;
-  const e1 = fromPolar(e1Mag, e2Angle);
+  // 13. E1 = a * E2 (in phase with E2) and -E1 (strictly 180° opposite with identical magnitude |E1| = |-E1|)
+  const e1 = fromPolar(targetE1Mag, e2Angle);
   const negE1Angle = e2Angle + 180;
-  const negE1 = fromPolar(e1Mag, negE1Angle);
+  const negE1 = fromPolar(targetE1Mag, negE1Angle);
 
   // 8. Im is in phase with Φ (e2Angle + 90°)
   const im = fromPolar(54, phiAngle);
@@ -297,13 +309,14 @@ export function buildPhasorGeometry(
   const i1 = cAdd(i1Prime, i0);
   const i1Angle = cAngleDeg(i1);
 
-  // 14. I1*R1 starting at tip of -E1, parallel to I1
-  const i1r1Vec = fromPolar(54, i1Angle);
+  // 14. I1*R1 starting at tip of -E1, parallel to I1 (proportional to E1 scale so polygon stays balanced)
+  const priDropScale = targetE1Mag / maxEmfLen;
+  const i1r1Vec = fromPolar(46 * priDropScale, i1Angle);
   const i1r1Start = negE1;
   const i1r1End = cAdd(i1r1Start, i1r1Vec);
 
-  // 15. I1*X1 starting at tip of I1*R1, leading I1 by +90°
-  const i1x1Vec = fromPolar(74, i1Angle + 90);
+  // 15. I1*X1 starting at tip of I1*R1, leading I1 by +90° (drawn prominently longer than I1*R1)
+  const i1x1Vec = fromPolar(88 * priDropScale, i1Angle + 90);
   const i1x1Start = i1r1End;
   const i1x1End = cAdd(i1x1Start, i1x1Vec);
 

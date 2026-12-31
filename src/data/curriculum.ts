@@ -356,9 +356,9 @@ export const PHASOR_STEPS: PhasorStepInfo[] = [
     step: 13,
     symbol: '-E₁',
     name: '一次側反電勢分量',
-    equation: '|-E₁| = |E₁|（相位差 180°）',
+    equation: '|-E₁| = |E₁| = a · |E₂|（相位差 180°）',
     geometryRule:
-      '一次側感應電勢 E₁ 與 E₂ 同相；外加電源電壓須先產生大小相等、方向完全相反（差 180°）的 -E₁ 來抵消 E₁，圖中以等長記號與 180° 弧線標示 E₁ 與 -E₁。',
+      '由匝數比關係 E₁ = a · E₂，一次感應電勢 E₁ 與 E₂ 同相且長度為 E₂ 的 a 倍；外加電源電壓須先以大小相等、方向相反（差 180°）的 -E₁ 抵消 E₁。',
     relatedComponent: 'ideal',
     color: '#dc2626',
   },

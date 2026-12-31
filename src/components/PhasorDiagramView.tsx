@@ -302,16 +302,16 @@ export const PhasorDiagramView: React.FC<PhasorDiagramViewProps> = ({
             {currentStep >= 2 && Math.abs(geo.theta2Deg) > 2 && showConstruction && (
               <g>
                 <path
-                  d={angleArcPath(74, 0, -geo.theta2Deg)}
+                  d={angleArcPath(Math.max(24, Math.min(62, cMag(geo.v2) * 0.56)), 0, -geo.theta2Deg)}
                   fill="none"
                   stroke="#475569"
                   strokeWidth="1.3"
                 />
                 <text
-                  x={ORIGIN_X + 86}
-                  y={ORIGIN_Y + (geo.theta2Deg > 0 ? 22 : -14)}
+                  x={ORIGIN_X + Math.max(36, Math.min(74, cMag(geo.v2) * 0.68))}
+                  y={ORIGIN_Y + (geo.theta2Deg > 0 ? 20 : -12)}
                   fill="#334155"
-                  fontSize="12.5"
+                  fontSize="12"
                   fontStyle="italic"
                   className="font-math"
                 >
@@ -324,16 +324,16 @@ export const PhasorDiagramView: React.FC<PhasorDiagramViewProps> = ({
             {currentStep >= 16 && showConstruction && (
               <g>
                 <path
-                  d={angleArcPath(84, cAngleDeg(geo.v1), cAngleDeg(geo.i1))}
+                  d={angleArcPath(Math.max(34, Math.min(76, cMag(geo.v1) * 0.28)), cAngleDeg(geo.v1), cAngleDeg(geo.i1))}
                   fill="none"
                   stroke="#475569"
                   strokeWidth="1.3"
                 />
                 <text
-                  x={ORIGIN_X - 104}
-                  y={ORIGIN_Y - 12}
+                  x={ORIGIN_X - Math.max(50, Math.min(96, cMag(geo.v1) * 0.34))}
+                  y={ORIGIN_Y - 10}
                   fill="#334155"
-                  fontSize="12.5"
+                  fontSize="12"
                   fontStyle="italic"
                   className="font-math"
                 >
@@ -695,7 +695,7 @@ export const PhasorDiagramView: React.FC<PhasorDiagramViewProps> = ({
                   </g>
                 )}
 
-                {/* Reference +E1 (equal magnitude, 180° opposite to -E1) */}
+                {/* Reference +E1 = a · E2 (a times E2, equal magnitude & 180° opposite to -E1) */}
                 <VectorArrow
                   from={origin}
                   to={geo.e1}
@@ -703,7 +703,7 @@ export const PhasorDiagramView: React.FC<PhasorDiagramViewProps> = ({
                   strokeWidth={2.2}
                   dashed={true}
                   highlight={currentStep === 13}
-                  label="E₁"
+                  label={currentStep === 13 ? 'E₁ = aE₂' : 'E₁'}
                   labelOffset={{ dx: 12, dy: -6 }}
                   showBadge={false}
                 />
@@ -720,6 +720,27 @@ export const PhasorDiagramView: React.FC<PhasorDiagramViewProps> = ({
                   labelOffset={{ dx: 18, dy: 20 }}
                   showBadge={showStepNumbers}
                 />
+
+                {currentStep === 13 && (
+                  <g className="animate-fade-slide">
+                    <rect
+                      x="22"
+                      y="22"
+                      width="268"
+                      height="44"
+                      rx="6"
+                      fill="#fff1f2"
+                      stroke="#fda4af"
+                      strokeWidth="1.2"
+                    />
+                    <text x="34" y="40" fill="#9f1239" fontSize="11.5" fontWeight="700">
+                      |−E₁| = |E₁| = a · |E₂|
+                    </text>
+                    <text x="34" y="57" fill="#be123c" fontSize="11" className="font-math" fontStyle="italic">
+                      E₁ 比 E₂ 大 a 倍 · −E₁ 與 E₁ 等長差 180°
+                    </text>
+                  </g>
+                )}
               </g>
             )}
 
@@ -763,7 +784,7 @@ export const PhasorDiagramView: React.FC<PhasorDiagramViewProps> = ({
                 highlight={currentStep === 16}
                 stepNum={16}
                 label="V₁"
-                labelOffset={{ dx: -8, dy: 24 }}
+                labelOffset={{ dx: -8, dy: geo.v1.im < -135 ? -14 : 24 }}
                 showBadge={showStepNumbers}
               />
             )}
