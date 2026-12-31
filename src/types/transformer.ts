@@ -14,6 +14,24 @@ export type CircuitComponentId =
   | 'X2'
   | 'load';
 
+export type PhasorHighlightTarget =
+  | 'V2'
+  | 'I2'
+  | 'R2'
+  | 'X2'
+  | 'E2'
+  | 'E1_E2'
+  | 'phi'
+  | 'Im'
+  | 'Ie'
+  | 'I0'
+  | 'I1Prime'
+  | 'I1'
+  | 'E1'
+  | 'R1'
+  | 'X1'
+  | 'V1';
+
 export type SimplificationMode =
   | 'exact'
   | 'referred_primary_exact'
@@ -138,6 +156,7 @@ export interface PhasorStepInfo {
   equation: string;
   geometryRule: string;
   relatedComponent: CircuitComponentId;
+  highlightTarget: PhasorHighlightTarget;
   color: string;
 }
 

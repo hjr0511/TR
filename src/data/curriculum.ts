@@ -250,6 +250,7 @@ export const PHASOR_STEPS: PhasorStepInfo[] = [
     equation: 'V₂ ∠ 0°（參考相量）',
     geometryRule: '從原點水平向右畫出，作為整張相量圖的 0° 基準向量。',
     relatedComponent: 'load',
+    highlightTarget: 'V2',
     color: '#0f172a',
   },
   {
@@ -259,6 +260,7 @@ export const PHASOR_STEPS: PhasorStepInfo[] = [
     equation: 'I₂ ∠ ±θ₂',
     geometryRule: '電感性負載時滯後 V₂ 角度 θ₂（向右下方）；電阻性同相；電容性超前 V₂。',
     relatedComponent: 'load',
+    highlightTarget: 'I2',
     color: '#1e3a8a',
   },
   {
@@ -268,6 +270,7 @@ export const PHASOR_STEPS: PhasorStepInfo[] = [
     equation: 'I₂R₂ // I₂',
     geometryRule: '從 V₂ 箭頭末端出發，畫出與 I₂ 平行且同方向的線段。',
     relatedComponent: 'R2',
+    highlightTarget: 'R2',
     color: '#b45309',
   },
   {
@@ -277,6 +280,7 @@ export const PHASOR_STEPS: PhasorStepInfo[] = [
     equation: 'jI₂X₂ ⊥ I₂R₂（超前 I₂ 90°）',
     geometryRule: '從 I₂R₂ 末端逆時針轉 90°（超前 I₂ 90°）畫出垂直壓降向量。',
     relatedComponent: 'X2',
+    highlightTarget: 'X2',
     color: '#d97706',
   },
   {
@@ -286,6 +290,7 @@ export const PHASOR_STEPS: PhasorStepInfo[] = [
     equation: 'E₂ = V₂ + I₂R₂ + jI₂X₂',
     geometryRule: '從原點直接連到 I₂X₂ 末端，形成二次側電壓封閉多邊形。',
     relatedComponent: 'ideal',
+    highlightTarget: 'E2',
     color: '#be123c',
   },
   {
@@ -295,6 +300,7 @@ export const PHASOR_STEPS: PhasorStepInfo[] = [
     equation: 'E₁ / a = E₂',
     geometryRule: '由理想變壓器匝數比關係，E₁/a 與 E₂ 大小相等、方向完全重合。',
     relatedComponent: 'ideal',
+    highlightTarget: 'E1_E2',
     color: '#9f1239',
   },
   {
@@ -304,6 +310,7 @@ export const PHASOR_STEPS: PhasorStepInfo[] = [
     equation: 'φ 超前 E₂ 90°',
     geometryRule: '因感應電勢滯後磁通 90°，從原點將 E₂ 逆時針旋轉 90° 畫出主磁通 φ。',
     relatedComponent: 'ideal',
+    highlightTarget: 'phi',
     color: '#0369a1',
   },
   {
@@ -313,6 +320,7 @@ export const PHASOR_STEPS: PhasorStepInfo[] = [
     equation: 'Iₘ // φ',
     geometryRule: '磁化電流負責建立主磁通，從原點沿著 φ 的方向重合畫出。',
     relatedComponent: 'Bm',
+    highlightTarget: 'Im',
     color: '#0f766e',
   },
   {
@@ -322,6 +330,7 @@ export const PHASOR_STEPS: PhasorStepInfo[] = [
     equation: 'Iₑ ⊥ φ（與 -E₁ 同相）',
     geometryRule: '代表消耗實功率的鐵損分量，從原點沿 -E₁ 方向（逆時針垂直於 φ）畫出。',
     relatedComponent: 'Ge',
+    highlightTarget: 'Ie',
     color: '#0d9488',
   },
   {
@@ -331,6 +340,7 @@ export const PHASOR_STEPS: PhasorStepInfo[] = [
     equation: 'I₀ = Iₘ + Iₑ',
     geometryRule: '以 Iₘ 與 Iₑ 構成矩形（虛線），對角線即為無載激磁電流 I₀。',
     relatedComponent: 'Ge',
+    highlightTarget: 'I0',
     color: '#047857',
   },
   {
@@ -341,6 +351,7 @@ export const PHASOR_STEPS: PhasorStepInfo[] = [
     geometryRule:
       '由磁動勢平衡 N₁I₁\' + N₂I₂ = 0 移項得 I₁\' = −I₂ / a：大小與 I₂ 相差 a 倍（|I₂| : |I₁\'| = a : 1），且負號代表方向與 I₂ 完全相反（相位差 180°）。',
     relatedComponent: 'ideal',
+    highlightTarget: 'I1Prime',
     color: '#1d4ed8',
   },
   {
@@ -350,6 +361,7 @@ export const PHASOR_STEPS: PhasorStepInfo[] = [
     equation: "I₁ = I₁' + I₀",
     geometryRule: '以 I₁\' 與 I₀ 做平行四邊形合成，得到實際流入一次側的總電流 I₁。',
     relatedComponent: 'R1',
+    highlightTarget: 'I1',
     color: '#1e40af',
   },
   {
@@ -360,6 +372,7 @@ export const PHASOR_STEPS: PhasorStepInfo[] = [
     geometryRule:
       '由匝數比關係 E₁ = a · E₂，一次感應電勢 E₁ 與 E₂ 同相且長度為 E₂ 的 a 倍；外加電源電壓須先以大小相等、方向相反（差 180°）的 -E₁ 抵消 E₁。',
     relatedComponent: 'ideal',
+    highlightTarget: 'E1',
     color: '#dc2626',
   },
   {
@@ -369,6 +382,7 @@ export const PHASOR_STEPS: PhasorStepInfo[] = [
     equation: 'I₁R₁ // I₁',
     geometryRule: '從 -E₁ 末端出發，畫出與一次總電流 I₁ 平行且同方向的電阻壓降。',
     relatedComponent: 'R1',
+    highlightTarget: 'R1',
     color: '#b45309',
   },
   {
@@ -378,6 +392,7 @@ export const PHASOR_STEPS: PhasorStepInfo[] = [
     equation: 'jI₁X₁ ⊥ I₁R₁（超前 I₁ 90°）',
     geometryRule: '從 I₁R₁ 末端逆時針旋轉 90°（超前 I₁ 90°）畫出一次漏抗壓降。',
     relatedComponent: 'X1',
+    highlightTarget: 'X1',
     color: '#d97706',
   },
   {
@@ -387,6 +402,7 @@ export const PHASOR_STEPS: PhasorStepInfo[] = [
     equation: 'V₁ = -E₁ + I₁R₁ + jI₁X₁',
     geometryRule: '從原點連至 I₁X₁ 末端即完成 V₁，V₁ 與 I₁ 的夾角即一次側功率因數角 θ₁！',
     relatedComponent: 'R1',
+    highlightTarget: 'V1',
     color: '#9a3412',
   },
 ];

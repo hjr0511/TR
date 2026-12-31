@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   CircuitComponentId,
+  PhasorHighlightTarget,
   TransformerParams,
   TransformerSolution,
 } from '../types/transformer';
@@ -16,6 +17,8 @@ interface EquivalentCircuitSvgProps {
   showLiveValues?: boolean;
   /** Currently selected / inspected component */
   selectedComponent?: CircuitComponentId | null;
+  /** Pinpoint phasor highlight target (voltages, currents, flux, impedances) */
+  highlightTarget?: PhasorHighlightTarget | null;
   /** Callback when user clicks a component */
   onSelectComponent?: (id: CircuitComponentId) => void;
   /** Callback when user toggles switch S directly on diagram */
@@ -99,6 +102,7 @@ export const EquivalentCircuitSvg: React.FC<EquivalentCircuitSvgProps> = ({
   showCurrentFlow = true,
   showLiveValues = false,
   selectedComponent = null,
+  highlightTarget = null,
   onSelectComponent,
   onToggleSwitch,
   params,
@@ -179,6 +183,17 @@ export const EquivalentCircuitSvg: React.FC<EquivalentCircuitSvgProps> = ({
           orient="auto-start-reverse"
         >
           <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#475569" />
+        </marker>
+        <marker
+          id="arrow-blue"
+          viewBox="0 0 10 10"
+          refX="8"
+          refY="5"
+          markerWidth="5.5"
+          markerHeight="5.5"
+          orient="auto-start-reverse"
+        >
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8" />
         </marker>
       </defs>
 
@@ -1375,6 +1390,180 @@ export const EquivalentCircuitSvg: React.FC<EquivalentCircuitSvgProps> = ({
           <text x="488" y="408" textAnchor="middle" fill="#64748b" fontSize="12">
             實際變壓器的等效電路圖
           </text>
+        </g>
+      )}
+      {/* ================================
+          PINPOINT PHASOR HIGHLIGHT OVERLAY
+          (High-contrast spotlight for E1, E2, V1, V2, φ, I1, I0, Ie, Im, I1', I2, R1, X1, R2, X2)
+          ================================ */}
+      {highlightTarget && (
+        <g pointerEvents="none">
+          {highlightTarget === 'V1' && (
+            <g>
+              <rect x="26" y="132" width="54" height="216" rx="10" fill="#fed7aa" fillOpacity="0.48" stroke="#c2410c" strokeWidth="4" />
+              <line x1="64" y1="164" x2="64" y2="316" stroke="#c2410c" strokeWidth="3.5" />
+              <text x="45" y="245" textAnchor="middle" fill="#9a3412" fontSize="19" fontStyle="italic" fontWeight="700" className="font-math">
+                V₁
+              </text>
+            </g>
+          )}
+
+          {highlightTarget === 'V2' && (
+            <g>
+              <rect x="768" y="132" width="54" height="216" rx="10" fill="#cbd5e1" fillOpacity="0.52" stroke="#0f172a" strokeWidth="4" />
+              <line x1="806" y1="164" x2="806" y2="316" stroke="#0f172a" strokeWidth="3.5" />
+              <text x="788" y="245" textAnchor="middle" fill="#0f172a" fontSize="19" fontStyle="italic" fontWeight="700" className="font-math">
+                V₂
+              </text>
+            </g>
+          )}
+
+          {highlightTarget === 'I1' && (
+            <g>
+              <rect x="74" y="114" width="56" height="54" rx="10" fill="#dbeafe" fillOpacity="0.82" stroke="#1d4ed8" strokeWidth="4" />
+              <line x1="82" y1="148" x2="119" y2="148" stroke="#1d4ed8" strokeWidth="5" markerEnd="url(#arrow-blue)" />
+              <text x="101" y="135" textAnchor="middle" fill="#1e3a8a" fontSize="18" fontStyle="italic" fontWeight="700" className="font-math">
+                I₁
+              </text>
+            </g>
+          )}
+
+          {highlightTarget === 'I2' && (
+            <g>
+              <rect x="550" y="114" width="56" height="54" rx="10" fill="#dbeafe" fillOpacity="0.82" stroke="#1d4ed8" strokeWidth="4" />
+              <line x1="558" y1="148" x2="595" y2="148" stroke="#1d4ed8" strokeWidth="5" markerEnd="url(#arrow-blue)" />
+              <text x="577" y="135" textAnchor="middle" fill="#1e3a8a" fontSize="18" fontStyle="italic" fontWeight="700" className="font-math">
+                I₂
+              </text>
+            </g>
+          )}
+
+          {highlightTarget === 'I1Prime' && (
+            <g>
+              {/* Highlight I1' primary load component AND reference I2 */}
+              <rect x="356" y="114" width="60" height="54" rx="10" fill="#dbeafe" fillOpacity="0.85" stroke="#1d4ed8" strokeWidth="4" />
+              <line x1="364" y1="148" x2="404" y2="148" stroke="#1d4ed8" strokeWidth="5" markerEnd="url(#arrow-blue)" />
+              <text x="386" y="135" textAnchor="middle" fill="#1e3a8a" fontSize="18" fontStyle="italic" fontWeight="700" className="font-math">
+                I₁&apos;
+              </text>
+              <rect x="550" y="116" width="56" height="50" rx="10" fill="#dbeafe" fillOpacity="0.45" stroke="#2563eb" strokeWidth="3" strokeDasharray="6 4" />
+            </g>
+          )}
+
+          {highlightTarget === 'I0' && (
+            <g>
+              <rect x="278" y="148" width="124" height="166" rx="10" fill="#a7f3d0" fillOpacity="0.32" stroke="#047857" strokeWidth="3.5" strokeDasharray="6 4" />
+              <rect x="322" y="148" width="56" height="40" rx="8" fill="#d1fae5" fillOpacity="0.92" stroke="#047857" strokeWidth="3.8" />
+              <line x1="342" y1="154" x2="342" y2="181" stroke="#047857" strokeWidth="4.5" markerEnd="url(#arrow-emerald)" />
+              <text x="361" y="175" fill="#065f46" fontSize="17" fontStyle="italic" fontWeight="700" className="font-math">
+                I₀
+              </text>
+            </g>
+          )}
+
+          {highlightTarget === 'Ie' && (
+            <g>
+              <rect x="274" y="192" width="58" height="114" rx="10" fill="#99f6e4" fillOpacity="0.65" stroke="#0f766e" strokeWidth="4" />
+              <line x1="308" y1="198" x2="308" y2="219" stroke="#0f766e" strokeWidth="4.2" markerEnd="url(#arrow-teal)" />
+              <text x="292" y="216" textAnchor="end" fill="#115e59" fontSize="17" fontStyle="italic" fontWeight="700" className="font-math">
+                Iₑ
+              </text>
+              <text x="292" y="260" textAnchor="end" fill="#115e59" fontSize="16" fontStyle="italic" fontWeight="700" className="font-math">
+                Gₑ
+              </text>
+            </g>
+          )}
+
+          {highlightTarget === 'Im' && (
+            <g>
+              <rect x="344" y="192" width="58" height="114" rx="10" fill="#99f6e4" fillOpacity="0.65" stroke="#0f766e" strokeWidth="4" />
+              <line x1="376" y1="198" x2="376" y2="219" stroke="#0f766e" strokeWidth="4.2" markerEnd="url(#arrow-teal)" />
+              <text x="362" y="216" textAnchor="end" fill="#115e59" fontSize="17" fontStyle="italic" fontWeight="700" className="font-math">
+                Iₘ
+              </text>
+              <text x="362" y="260" textAnchor="end" fill="#115e59" fontSize="16" fontStyle="italic" fontWeight="700" className="font-math">
+                Bₘ
+              </text>
+            </g>
+          )}
+
+          {highlightTarget === 'E1' && (
+            <g>
+              <rect x="414" y="182" width="66" height="120" rx="10" fill="#fecdd3" fillOpacity="0.62" stroke="#dc2626" strokeWidth="4" />
+              <text x="434" y="248" textAnchor="middle" fill="#991b1b" fontSize="19" fontStyle="italic" fontWeight="700" className="font-math">
+                E₁
+              </text>
+            </g>
+          )}
+
+          {highlightTarget === 'E2' && (
+            <g>
+              <rect x="498" y="182" width="66" height="120" rx="10" fill="#fecdd3" fillOpacity="0.62" stroke="#be123c" strokeWidth="4" />
+              <text x="544" y="248" textAnchor="middle" fill="#9f1239" fontSize="19" fontStyle="italic" fontWeight="700" className="font-math">
+                E₂
+              </text>
+            </g>
+          )}
+
+          {highlightTarget === 'E1_E2' && (
+            <g>
+              <rect x="414" y="182" width="66" height="120" rx="10" fill="#fecdd3" fillOpacity="0.58" stroke="#be123c" strokeWidth="4" />
+              <rect x="498" y="182" width="66" height="120" rx="10" fill="#fecdd3" fillOpacity="0.58" stroke="#be123c" strokeWidth="4" />
+              <text x="434" y="248" textAnchor="middle" fill="#9f1239" fontSize="19" fontStyle="italic" fontWeight="700" className="font-math">
+                E₁
+              </text>
+              <text x="544" y="248" textAnchor="middle" fill="#9f1239" fontSize="19" fontStyle="italic" fontWeight="700" className="font-math">
+                E₂
+              </text>
+            </g>
+          )}
+
+          {highlightTarget === 'phi' && (
+            <g>
+              <rect x="470" y="176" width="38" height="130" rx="10" fill="#bae6fd" fillOpacity="0.72" stroke="#0369a1" strokeWidth="4" />
+              <line x1="485" y1="192" x2="485" y2="294" stroke="#0369a1" strokeWidth="4" strokeLinecap="round" />
+              <line x1="493" y1="192" x2="493" y2="294" stroke="#0369a1" strokeWidth="4" strokeLinecap="round" />
+              <text x="489" y="168" textAnchor="middle" fill="#0369a1" fontSize="19" fontStyle="italic" fontWeight="700" className="font-math">
+                φ
+              </text>
+            </g>
+          )}
+
+          {highlightTarget === 'R1' && (
+            <g>
+              <rect x="130" y="114" width="76" height="60" rx="10" fill="#fde68a" fillOpacity="0.68" stroke="#b45309" strokeWidth="4" />
+              <text x="168" y="128" textAnchor="middle" fill="#92400e" fontSize="18" fontStyle="italic" fontWeight="700" className="font-math">
+                R₁
+              </text>
+            </g>
+          )}
+
+          {highlightTarget === 'X1' && (
+            <g>
+              <rect x="218" y="114" width="84" height="60" rx="10" fill="#fde68a" fillOpacity="0.68" stroke="#d97706" strokeWidth="4" />
+              <text x="260" y="128" textAnchor="middle" fill="#92400e" fontSize="18" fontStyle="italic" fontWeight="700" className="font-math">
+                X₁
+              </text>
+            </g>
+          )}
+
+          {highlightTarget === 'R2' && (
+            <g>
+              <rect x="602" y="114" width="76" height="60" rx="10" fill="#fde68a" fillOpacity="0.68" stroke="#b45309" strokeWidth="4" />
+              <text x="640" y="128" textAnchor="middle" fill="#92400e" fontSize="18" fontStyle="italic" fontWeight="700" className="font-math">
+                R₂
+              </text>
+            </g>
+          )}
+
+          {highlightTarget === 'X2' && (
+            <g>
+              <rect x="690" y="114" width="84" height="60" rx="10" fill="#fde68a" fillOpacity="0.68" stroke="#d97706" strokeWidth="4" />
+              <text x="732" y="128" textAnchor="middle" fill="#92400e" fontSize="18" fontStyle="italic" fontWeight="700" className="font-math">
+                X₂
+              </text>
+            </g>
+          )}
         </g>
       )}
     </svg>

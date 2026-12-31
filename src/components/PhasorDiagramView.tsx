@@ -950,18 +950,23 @@ export const PhasorDiagramView: React.FC<PhasorDiagramViewProps> = ({
           </p>
         </div>
 
-        {/* Synchronized Mini Equivalent Circuit showing where this phasor comes from */}
+        {/* Synchronized Mini Equivalent Circuit showing exact highlighted quantity */}
         <div className="p-4 bg-white border border-slate-200 rounded-xl">
-          <div className="flex items-center justify-between mb-2">
+          <div className="flex items-center justify-between gap-2 mb-2">
             <h4 className="text-xs font-semibold text-slate-900">對應等效電路位置</h4>
-            <span className="text-xs text-slate-500">同步高亮</span>
+            <span
+              className="text-xs font-semibold truncate"
+              style={{ color: activeStepInfo.color }}
+            >
+              高亮：{activeStepInfo.symbol}（{activeStepInfo.name}）
+            </span>
           </div>
           <div className="bg-slate-50 rounded-lg border border-slate-200/80 p-2">
             <EquivalentCircuitSvg
               visibleStep={6}
               showZoneLabels={false}
               showCurrentFlow={false}
-              selectedComponent={activeStepInfo.relatedComponent}
+              highlightTarget={activeStepInfo.highlightTarget}
               compact={true}
             />
           </div>
