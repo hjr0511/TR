@@ -243,7 +243,7 @@ export const CircuitBuilderGame: React.FC<{ onCompletedSwitchToExplore?: () => v
       if (nextPlaced.size === SLOTS.length) {
         setFeedback({
           type: 'success',
-          title: '太棒了！你已完整畫出實際變壓器等效電路（圖 13-15）',
+          title: '太棒了！你已完整畫出實際變壓器等效電路',
           message:
             '所有 8 個核心元件都在正確位置上，現在電路已經通電導通！你可以重設再練一次，或直接進入「電路互動探索」調整參數。',
         });

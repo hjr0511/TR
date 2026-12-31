@@ -64,11 +64,11 @@ export const DRAWING_STEPS: DrawingStepInfo[] = [
   },
   {
     step: 6,
-    title: '完成圖 13-15 實際等效電路',
+    title: '完成實際變壓器等效電路',
     subtitle: '步驟 6 / 6 · 四大功能區塊與完整電路總覽',
     zoneLabel: '完整實際變壓器等效電路',
     description:
-      '加上四大功能區塊標註（一次繞組、鐵心等效、理想變壓器轉換、二次繞組），即完成電工機械標準「圖 13-15 實際變壓器的等效電路圖」，可立即切換至互動模擬或動手組裝練習！',
+      '加上四大功能區塊標註（一次繞組、鐵心等效、理想變壓器轉換、二次繞組），即完成標準實際變壓器的等效電路圖，可立即切換至互動模擬或動手組裝練習！',
     keyFormula: 'P_in = P_out + P_i (E₁²Gₑ) + P_c (I₁²R₁ + I₂²R₂)',
     drawingTip: '點擊畫面上任意元件，即可查看物理意義與對應公式，或切換到「動手組裝」自己畫一遍。',
     componentsAdded: ['ideal', 'R1', 'X1', 'Ge', 'Bm', 'R2', 'X2', 'load'],
@@ -393,7 +393,7 @@ export const PHASOR_STEPS: PhasorStepInfo[] = [
 export const QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: 'tb-1',
-    sourceLabel: '課本 P.283 隨堂練習 1',
+    sourceLabel: '隨堂練習 1 · 鐵損觀念',
     question: '在變壓器的等效電路中，下列何者代表變壓器的鐵損？',
     options: [
       { label: 'A', text: '一次線圈電阻 R₁' },
@@ -403,12 +403,12 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     ],
     correctIndex: 2,
     explanation:
-      '鐵損（磁滯損＋渦流損）發生在鐵心中且消耗實功率，在圖 13-15 的鐵心等效電路中以並聯的「激磁電導 Gₑ」表示（Pᵢ = E₁² Gₑ）；R₁、R₂ 代表銅損，X₁、X₂ 代表漏磁通，Bₘ 代表建立主磁通。',
+      '鐵損（磁滯損＋渦流損）發生在鐵心中且消耗實功率，在鐵心等效電路中以並聯的「激磁電導 Gₑ」表示（Pᵢ = E₁² Gₑ）；R₁、R₂ 代表銅損，X₁、X₂ 代表漏磁通，Bₘ 代表建立主磁通。',
     relatedComponent: 'Ge',
   },
   {
     id: 'tb-2',
-    sourceLabel: '課本 P.283 隨堂練習 2',
+    sourceLabel: '隨堂練習 2 · 交鏈磁通觀念',
     question: '正常供電中的變壓器，鐵心內的交鏈磁通，下列敘述何者正確？',
     options: [
       { label: 'A', text: '由一次側繞組單獨產生' },
@@ -424,7 +424,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: 'draw-3',
     sourceLabel: '等效電路作圖觀念',
-    question: '繪製實際變壓器等效電路（圖 13-15）時，為什麼鐵心支路（Gₑ 與 Bₘ）要採用「並聯」而非串聯？',
+    question: '繪製實際變壓器等效電路時，為什麼鐵心支路（Gₑ 與 Bₘ）要採用「並聯」而非串聯？',
     options: [
       { label: 'A', text: '因為鐵心是絕緣體，不能串聯' },
       { label: 'B', text: '因為即使二次側無載開路（I₂ = 0），仍須有激磁電流 I₀ 建立磁通並產生鐵損' },
@@ -453,8 +453,8 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   },
   {
     id: 'phasor-5',
-    sourceLabel: '圖 13-16 相量圖作圖順序',
-    question: '在電感性負載的實際變壓器相量圖（圖 13-16）中，畫完基準相量 V₂ 與滯後的 I₂ 後，壓降 I₂R₂ 與 I₂X₂ 的方向關係為何？',
+    sourceLabel: '相量圖作圖順序',
+    question: '在電感性負載的實際變壓器相量圖中，畫完基準相量 V₂ 與滯後的 I₂ 後，壓降 I₂R₂ 與 I₂X₂ 的方向關係為何？',
     options: [
       { label: 'A', text: 'I₂R₂ 平行於 V₂，I₂X₂ 垂直於 V₂' },
       { label: 'B', text: 'I₂R₂ 平行於 I₂，I₂X₂ 超前 I₂ 90°（與 I₂R₂ 垂直）' },
@@ -468,7 +468,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   },
   {
     id: 'phasor-6',
-    sourceLabel: '圖 13-16 激磁與主磁通相位',
+    sourceLabel: '激磁與主磁通相位',
     question: '在變壓器相量圖中，主磁通 φ、二次感應電勢 E₂ 與磁化電流 Iₘ 三者的相位關係為何？',
     options: [
       { label: 'A', text: 'φ 與 E₂ 同相，Iₘ 滯後 φ 90°' },

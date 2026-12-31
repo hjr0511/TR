@@ -16,7 +16,7 @@ const MODES: { id: SimplificationMode; label: string; shortDesc: string }[] = [
   {
     id: 'exact',
     label: '1. 原始實際等效電路',
-    shortDesc: '含中央理想變壓器（圖 13-15）',
+    shortDesc: '含中央理想變壓器完整結構',
   },
   {
     id: 'referred_primary_exact',

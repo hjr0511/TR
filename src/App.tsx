@@ -181,16 +181,6 @@ export default function App() {
               {activeTab === 'simplify' && '等效電路的整合折算與簡化'}
               {activeTab === 'phasor' && '實際變壓器 16 步相量圖解析'}
             </h1>
-            <p className="text-sm text-slate-600 mt-1">
-              {activeTab === 'draw' &&
-                '對應課本圖 13-15 · 可分段示範畫出四大功能區塊，或切換為動手組裝模式練習'}
-              {activeTab === 'explore' &&
-                '調整輸入電壓、匝數比與負載條件，點擊圖上開關 S 或任意元件觀察電流與損耗變化'}
-              {activeTab === 'simplify' &&
-                '對照原始電路、二次側併入一次側與 L 型近似簡化，即時驗證 a 與 a² 換算關係'}
-              {activeTab === 'phasor' &&
-                '對應課本圖 13-16 · 依序拆解 V₂ → E₂ → φ → I₀ → I₁ → V₁ 的 16 步向量合成'}
-            </p>
           </div>
 
           {activeTab === 'draw' && (
@@ -233,7 +223,7 @@ export default function App() {
                 <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 border-b border-slate-200 bg-slate-50/70">
                   <div className="flex items-center gap-2.5 text-xs text-slate-600">
                     <span className="font-semibold text-slate-900 text-sm">
-                      圖 13-15 繪製示範
+                      等效電路繪製示範
                     </span>
                     <span aria-hidden="true">·</span>
                     <span className="font-mono-tabular">步驟 {drawStep} / 6</span>
@@ -247,7 +237,7 @@ export default function App() {
                         onChange={(e) => setShowZoneLabels(e.target.checked)}
                         className="accent-blue-600 rounded"
                       />
-                      顯示課本四色區塊
+                      顯示四大功能區塊
                     </label>
                     <label className="inline-flex items-center gap-1.5 cursor-pointer select-none whitespace-nowrap">
                       <input

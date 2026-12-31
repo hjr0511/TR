@@ -144,7 +144,7 @@ export const EquivalentCircuitSvg: React.FC<EquivalentCircuitSvgProps> = ({
       viewBox={compact ? '25 110 875 265' : '0 0 920 420'}
       className="w-full h-auto select-none"
       role="img"
-      aria-label="實際變壓器等效電路圖（圖 13-15）"
+      aria-label="實際變壓器等效電路圖"
     >
       <defs>
         <marker
@@ -1373,7 +1373,7 @@ export const EquivalentCircuitSvg: React.FC<EquivalentCircuitSvgProps> = ({
           )}
 
           <text x="488" y="408" textAnchor="middle" fill="#64748b" fontSize="12">
-            圖 13-15　實際變壓器的等效電路圖
+            實際變壓器的等效電路圖
           </text>
         </g>
       )}

@@ -209,7 +209,7 @@ export const PhasorDiagramView: React.FC<PhasorDiagramViewProps> = ({
           <div className="flex items-center gap-1 p-1 bg-slate-200/70 rounded-lg">
             {(
               [
-                { id: 'inductive', label: '電感性負載（圖 13-16）' },
+                { id: 'inductive', label: '電感性負載' },
                 { id: 'resistive', label: '電阻性負載' },
                 { id: 'capacitive', label: '電容性負載' },
               ] as { id: LoadType; label: string }[]
@@ -257,7 +257,7 @@ export const PhasorDiagramView: React.FC<PhasorDiagramViewProps> = ({
             viewBox="0 0 860 440"
             className="w-full h-auto select-none"
             role="img"
-            aria-label="實際變壓器 16 步相量圖（圖 13-16）"
+            aria-label="實際變壓器 16 步相量圖"
           >
             {/* Reference crosshair axes */}
             <line x1="20" y1={ORIGIN_Y} x2="840" y2={ORIGIN_Y} stroke="#cbd5e1" strokeWidth="1" strokeDasharray="4 4" />
@@ -612,7 +612,7 @@ export const PhasorDiagramView: React.FC<PhasorDiagramViewProps> = ({
 
             {/* Diagram Caption */}
             <text x="430" y="424" textAnchor="middle" fill="#64748b" fontSize="12">
-              圖 13-16　實際變壓器的相量圖（
+              實際變壓器的相量圖（
               {loadType === 'inductive'
                 ? '電感性負載'
                 : loadType === 'resistive'

@@ -145,7 +145,7 @@ export const LoadStateExplainer: React.FC<LoadStateExplainerProps> = ({
                 為完全抵消去磁磁動勢以維持主磁通 <span className="font-math italic">φ</span> 恆定，兩側磁動勢向量和必須為零：<span className="font-mono-tabular font-semibold text-blue-900">N₁I₁&apos; + N₂I₂ = 0</span>，整理得向量式 <span className="font-mono-tabular font-semibold text-blue-900">I₁&apos; = −I₂ / a</span>。
               </p>
               <p className="mt-1.5 text-xs text-slate-600 leading-relaxed">
-                式中的「負號」代表增磁與去磁方向完全相反，因此在相量圖（圖 13-16 步驟 ⑪）上 <span className="font-math italic font-semibold text-slate-800">I₁&apos;</span> 與 <span className="font-math italic font-semibold text-slate-800">I₂</span> 恆差 <span className="font-mono-tabular font-semibold text-blue-900">180°</span>。
+                式中的「負號」代表增磁與去磁方向完全相反，因此在相量圖（步驟 ⑪）上 <span className="font-math italic font-semibold text-slate-800">I₁&apos;</span> 與 <span className="font-math italic font-semibold text-slate-800">I₂</span> 恆差 <span className="font-mono-tabular font-semibold text-blue-900">180°</span>。
               </p>
             </div>
             <div className="p-3.5 rounded-lg bg-slate-50/70 border border-slate-200/80">
