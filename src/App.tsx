@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  BookOpen,
   ChevronDown,
   ChevronUp,
   Pause,
@@ -16,7 +15,6 @@ import { EquivalentCircuitSvg } from './components/EquivalentCircuitSvg';
 import { LoadStateExplainer } from './components/LoadStateExplainer';
 import { PhasorDiagramView } from './components/PhasorDiagramView';
 import { QuizModal } from './components/QuizModal';
-import { TextbookRefDrawer } from './components/TextbookRefDrawer';
 import { COMPONENT_DETAILS, DRAWING_STEPS } from './data/curriculum';
 import {
   CircuitComponentId,
@@ -44,7 +42,6 @@ export default function App() {
 
   // Overlays
   const [quizOpen, setQuizOpen] = useState<boolean>(false);
-  const [refOpen, setRefOpen] = useState<boolean>(false);
 
   const solution = useMemo(() => solveTransformer(params), [params]);
 
@@ -196,43 +193,32 @@ export default function App() {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            {activeTab === 'draw' && (
-              <div className="flex items-center gap-1 p-1 bg-slate-200/75 rounded-lg">
-                <button
-                  type="button"
-                  onClick={() => setDrawSubMode('guided')}
-                  className={`px-3.5 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                    drawSubMode === 'guided'
-                      ? 'bg-white text-slate-900 shadow-sm'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  教學逐步畫圖
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDrawSubMode('builder')}
-                  className={`px-3.5 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                    drawSubMode === 'builder'
-                      ? 'bg-white text-slate-900 shadow-sm'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  動手組裝挑戰
-                </button>
-              </div>
-            )}
-
-            <button
-              type="button"
-              onClick={() => setRefOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <BookOpen className="w-3.5 h-3.5 text-slate-600" />
-              課本原圖對照
-            </button>
-          </div>
+          {activeTab === 'draw' && (
+            <div className="flex items-center gap-1 p-1 bg-slate-200/75 rounded-lg">
+              <button
+                type="button"
+                onClick={() => setDrawSubMode('guided')}
+                className={`px-3.5 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  drawSubMode === 'guided'
+                    ? 'bg-white text-slate-900 shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                教學逐步畫圖
+              </button>
+              <button
+                type="button"
+                onClick={() => setDrawSubMode('builder')}
+                className={`px-3.5 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  drawSubMode === 'builder'
+                    ? 'bg-white text-slate-900 shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                動手組裝挑戰
+              </button>
+            </div>
+          )}
         </div>
 
         {/* ======================================================
@@ -807,11 +793,6 @@ export default function App() {
 
       {/* Modals */}
       <QuizModal isOpen={quizOpen} onClose={() => setQuizOpen(false)} />
-      <TextbookRefDrawer
-        isOpen={refOpen}
-        onClose={() => setRefOpen(false)}
-        initialPage={activeTab === 'phasor' ? 'phasor' : 'circuit'}
-      />
     </div>
   );
 }
